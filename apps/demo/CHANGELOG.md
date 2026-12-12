@@ -1,5 +1,12 @@
 # @squiggle-line/demo
 
+## 0.0.5
+
+### Patch Changes
+
+- Updated dependencies [f0ce58e]
+  - @squiggle-line/react@0.3.1
+
 ## 0.0.4
 
 ### Patch Changes
