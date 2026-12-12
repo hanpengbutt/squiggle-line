@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from "react";
+import { flushSync } from "react-dom";
 import { useSquigglePath } from "./hooks/useSquigglePath.js";
 import { useSpeechBubblePath } from "./hooks/useSpeechBubblePath.js";
 import type { WobblySpeechBubbleProps } from "./types.js";
@@ -64,9 +65,10 @@ export const WobblySpeechBubble: React.FC<WobblySpeechBubbleProps> = ({
     const el = containerRef.current;
     if (!el) return;
 
+    // WobblyBox와 같은 이유로 화면을 그리기 전에 바로 반영한다
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      setSize({ width, height });
+      flushSync(() => setSize({ width, height }));
     });
 
     observer.observe(el);
@@ -75,12 +77,16 @@ export const WobblySpeechBubble: React.FC<WobblySpeechBubbleProps> = ({
 
   // 현재 크기로 말풍선 base path 생성
   // size.height = body 높이 + tailHeight (spacer div 포함)
-  const { bodyPath, tailDotsPath } = useSpeechBubblePath(size.width, size.height, {
-    borderRadius,
-    tailWidth,
-    tailHeight,
-    tailType,
-  });
+  const { bodyPath, tailDotsPath } = useSpeechBubblePath(
+    size.width,
+    size.height,
+    {
+      borderRadius,
+      tailWidth,
+      tailHeight,
+      tailType,
+    },
+  );
 
   // wobbly 효과 적용. Dot 꼬리 원은 별도 path로 그려 dashed stroke에서 제외한다.
   const wobblyPath = useSquigglePath(bodyPath, {
@@ -137,7 +143,13 @@ export const WobblySpeechBubble: React.FC<WobblySpeechBubbleProps> = ({
             stroke={DEFAULT_STROKE}
             strokeWidth={DEFAULT_STROKE_WIDTH}
             fill={DEFAULT_FILL}
-            style={{ stroke, strokeWidth, fill, strokeDasharray, strokeDashoffset }}
+            style={{
+              stroke,
+              strokeWidth,
+              fill,
+              strokeDasharray,
+              strokeDashoffset,
+            }}
             strokeLinecap="round"
             strokeLinejoin="round"
           />

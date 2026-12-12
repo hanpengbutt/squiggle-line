@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect, useCallback } from "react";
+import { flushSync } from "react-dom";
 import { useSquigglePath } from "./hooks/useSquigglePath.js";
 import type { WobblyBoxProps } from "./types.js";
 
@@ -58,9 +59,11 @@ export const WobblyBox: React.FC<WobblyBoxProps> = ({
     const el = containerRef.current;
     if (!el) return;
 
+    // ResizeObserver 콜백은 브라우저가 화면을 그리기 직전에 불린다.
+    // 여기서 바로 반영해야 바뀐 내용과 테두리가 같은 장면에 그려진다(미루면 예전 크기의 테두리가 한 번 그려진다)
     const observer = new ResizeObserver((entries) => {
       const { width, height } = entries[0].contentRect;
-      setSize({ width, height });
+      flushSync(() => setSize({ width, height }));
     });
 
     observer.observe(el);
@@ -112,7 +115,13 @@ export const WobblyBox: React.FC<WobblyBoxProps> = ({
             stroke={DEFAULT_STROKE}
             strokeWidth={DEFAULT_STROKE_WIDTH}
             fill={DEFAULT_FILL}
-            style={{ stroke, strokeWidth, fill, strokeDasharray, strokeDashoffset }}
+            style={{
+              stroke,
+              strokeWidth,
+              fill,
+              strokeDasharray,
+              strokeDashoffset,
+            }}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
